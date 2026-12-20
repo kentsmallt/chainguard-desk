@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChainGuard Desk — Open Agentic On-Chain Risk Intelligence</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./oaw-conformance-badge.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <h1>🛡️ ChainGuard Desk <span class="chip chip-src">Open Agentic Web MVP 0.3</span></h1>
+        <p>Live Browser-Native On-Chain Token Risk Intelligence · Deterministic 0–100 Scorer · Peer-Callable Bridge · Zero Backend</p>
+      </div>
+      <div>
+        <oaw-trust-badge manifest="./agent-manifest.json"></oaw-trust-badge>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="desk-col">
+        <div class="card">
+          <h2>1. Live On-Chain Token Risk Scanner (Zero API Key)</h2>
+          <form id="scan-form" class="scan-form">
+            <input id="scan-input" type="text" placeholder="Enter symbol (SOL, BONK, WIF, PEPE) or contract address…" value="SOL" />
+            <button type="submit" class="btn-primary">Scan Live</button>
+          </form>
+          <div class="quick-picks">
+            <button type="button" data-quick-token="SOL">SOL</button>
+            <button type="button" data-quick-token="USDC">USDC</button>
+            <button type="button" data-quick-token="BONK">BONK</button>
+            <button type="button" data-quick-token="WIF">WIF</button>
+            <button type="button" data-quick-token="PEPE">PEPE</button>
+            <button type="button" class="drill" data-quick-token="HONEYPOT_DEMO">⚠️ Honeypot Drill</button>
+            <button type="button" class="drill" data-quick-token="RUGPULL_DEMO">⚠️ Thin-LP Rug Drill</button>
+          </div>
+          <div id="scan-output"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>2. Risk Guardrail Policy</h2>
+            <form id="policy-form">
+              <div class="policy-grid">
+                <label>Min Liquidity (USD)<input id="pol-min-liq" type="number" min="0" step="10000" /></label>
+                <label>Max FDV / Liq (x)<input id="pol-max-fdv" type="number" min="1" step="1" /></label>
+                <label>Max 24h Vol / Liq (x)<input id="pol-max-wash" type="number" min="1" step="1" /></label>
+                <label>Min Pool Age (hrs)<input id="pol-min-age" type="number" min="0" step="1" /></label>
+              </div>
+              <button type="submit" class="btn-secondary">Update Policy &amp; Re-Score</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>3. Signed SHA-256 Audit Receipts</h2>
+            <div id="receipts-body"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>4. Watchlist</h2>
+            <div id="watchlist-body"></div>
+          </div>
+          <div class="card">
+            <h2>5. Permanent Guardrail Blocklist</h2>
+            <div id="blocklist-body"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>6. Open-Source Community Tool: OAW MVP 0.3 Site Auditor</h2>
+          <p class="muted">Audit any Open Agentic Website directly in your browser — or embed our zero-dependency <code>&lt;oaw-trust-badge&gt;</code> on your own site in 2 lines.</p>
+          <form id="site-audit-form" class="scan-form">
+            <input id="site-audit-input" type="url" placeholder="https://example.github.io/site/" value="https://ask-the-sender.github.io/" />
+            <button type="submit" class="btn-primary">Audit Site</button>
+          </form>
+          <div id="site-audit-output"></div>
+          <pre class="code-snippet">&lt;script type="module" src="https://kentsmallt.github.io/chainguard-desk/oaw-conformance-badge.js"&gt;&lt;/script&gt;
+&lt;oaw-trust-badge manifest="./agent-manifest.json"&gt;&lt;/oaw-trust-badge&gt;</pre>
+        </div>
+      </section>
+
+      <aside class="assistant-col" id="assistant">
+        <div class="card assistant-panel">
+          <h2>4-Agent Open Agentic Assistant (BYOK)</h2>
+          <div id="assistant-status">Loading Open Agentic Web browser runtime…</div>
+          <div id="agent-app"></div>
+          <p class="muted" style="margin-top:10px;">
+            Portable 4-agent Neuro SAN network: <code>chainguard_coordinator</code> →
+            <code>market_microstructure_analyst</code>, <code>risk_policy_officer</code>, <code>conformance_inspector</code>.
+            Consented peers: <a href="https://ask-the-sender.github.io/" target="_blank" rel="noopener" style="color:#5eead4;">Ask the Sender</a> &amp;
+            <a href="https://brandosabatini.github.io/upstream-agent/" target="_blank" rel="noopener" style="color:#5eead4;">Upstream</a>.
+            <a href="./agent-manifest.json" target="_blank" style="color:#93c5fd;">agent-manifest.json</a> ·
+            <a href="./chainguard_desk.network.json" target="_blank" style="color:#93c5fd;">network.json</a>
+          </p>
+        </div>
+      </aside>
+    </main>
+
+    <dialog id="cg-confirm-dialog" aria-labelledby="cg-dlg-title">
+      <h3 id="cg-dlg-title" style="margin-top:0;">Confirm irreversible action</h3>
+      <p id="cg-dlg-sentence" class="muted"></p>
+      <pre id="cg-dlg-details"></pre>
+      <div class="dlg-actions">
+        <button type="button" id="cg-dlg-decline" class="btn-secondary">Cancel</button>
+        <button type="button" id="cg-dlg-confirm" class="btn-primary">Confirm</button>
+      </div>
+    </dialog>
+
+    <div id="cg-toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.js"></script>
+    <script type="module" src="./site.js"></script>
+  </body>
+</html>

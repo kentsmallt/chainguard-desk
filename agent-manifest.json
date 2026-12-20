@@ -1,0 +1,90 @@
+{
+  "brand": "ChainGuard Desk",
+  "networks": [
+    {
+      "name": "chainguard_desk",
+      "front_man": "chainguard_coordinator",
+      "hocon": "./chainguard_desk.network.json",
+      "description": "Live browser-native on-chain token risk desk: scans DexScreener & DefiLlama feeds, computes deterministic 0-100 microstructure risk scores, enforces custom guardrail policies, issues SHA-256 audit receipts, and verifies other Open Agentic Websites.",
+      "tags": [
+        "agentified-website",
+        "crypto-security",
+        "defi-risk",
+        "conformance-tooling"
+      ],
+      "sample_queries": [
+        "Scan SOL and explain its liquidity depth, oracle alignment, and risk score.",
+        "Compare SOL, BONK, and HONEYPOT_DEMO side by side against my risk policy.",
+        "Run a security drill on HONEYPOT_DEMO and blocklist it with reason 'zero-sell honeypot signature'.",
+        "Issue a SHA-256 audit receipt for SOL.",
+        "Audit the Open Agentic Web conformance of https://ask-the-sender.github.io/",
+        "Check with Upstream whether OpenAI or GitHub Pages is having an outage right now."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://ask-the-sender.github.io",
+    "https://brandosabatini.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the verified read-only security/status peers in allowed_peers after explicit visitor consent, plus page-local grounded actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "chainguard_desk",
+    "front_man": "chainguard_coordinator",
+    "available": false,
+    "reason": "Static browser-first Open Agentic Website; peers invoke shared read-only actions via ./bridge/action-bridge.html."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "chainguard_desk",
+        "front_man": "chainguard_coordinator",
+        "aliases": [
+          "chainguard_desk",
+          "chainguard_coordinator"
+        ],
+        "url": "chainguard_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "scan_token_live",
+      "compare_tokens",
+      "audit_agentic_site",
+      "add_to_watchlist",
+      "update_risk_policy",
+      "blocklist_token",
+      "issue_audit_receipt"
+    ]
+  }
+}
