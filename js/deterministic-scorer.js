@@ -73,6 +73,13 @@ export function scoreTokenMetrics(metrics, policy = DEFAULT_POLICY) {
     }
   }
 
+  // 2b. Spoofed / ghost liquidity check (huge reported LP with near-zero real 24h volume)
+  if (liq >= 500000 && vol24 < 500) {
+    score -= 30;
+    findings.push({ severity: "critical", code: "SPOOFED_GHOST_LIQUIDITY", deduction: 30, detail: `Reported LP is ${Math.round(liq).toLocaleString()} but 24h volume is only ${vol24.toFixed(2)} — likely spoofed/illiquid clone pool.` });
+    policyBreaches.push("Ghost liquidity signature (>$500K LP with <$500 24h volume)");
+  }
+
   // 3. Wash-trading / abnormal volume-to-liquidity churn
   if (volToLiq !== null) {
     if (volToLiq > Math.max(p.maxWashVolToLiqRatio * 2, 30)) {

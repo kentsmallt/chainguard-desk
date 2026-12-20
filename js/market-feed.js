@@ -186,9 +186,11 @@ export async function fetchTokenLive(query, options = {}) {
     return { ...BENCHMARK_SNAPSHOTS[upper], fetchedAt: new Date().toISOString() };
   }
 
+  const canonicalAddr = BENCHMARK_SNAPSHOTS[upper]?.address || null;
   const isAddress = /^0x[a-fA-F0-9]{40}$/.test(raw) || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(raw);
-  const dexUrl = isAddress
-    ? `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(raw)}`
+  const lookupAddr = isAddress ? raw : canonicalAddr;
+  const dexUrl = lookupAddr
+    ? `https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(lookupAddr)}`
     : `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(raw)}`;
 
   try {
@@ -206,13 +208,18 @@ export async function fetchTokenLive(query, options = {}) {
       throw new Error(`No DEX pairs found for "${raw}".`);
     }
 
-    // Prefer exact symbol match when searching by symbol, then highest USD liquidity
-    const filtered = isAddress
-      ? pairs
+    // Prefer exact address/symbol match, ranked by volume-backed liquidity so spoofed zero-volume pools cannot hijack search
+    const filtered = lookupAddr
+      ? pairs.filter((p) => (p.baseToken?.address || "").toLowerCase() === lookupAddr.toLowerCase())
       : pairs.filter((p) => (p.baseToken?.symbol || "").toUpperCase() === upper);
+    const rankScore = (p) => {
+      const liq = Number(p?.liquidity?.usd ?? 0);
+      const vol = Number(p?.volume?.h24 ?? 0);
+      return Math.min(liq, Math.max(vol * 5, 1000)) + Math.min(vol, 5e7) * 0.25;
+    };
     const pool = (filtered.length > 0 ? filtered : pairs)
       .slice()
-      .sort((a, b) => Number(b?.liquidity?.usd ?? 0) - Number(a?.liquidity?.usd ?? 0))[0];
+      .sort((a, b) => rankScore(b) - rankScore(a))[0];
 
     const chain = String(pool.chainId || "unknown").toLowerCase();
     const address = String(pool.baseToken?.address || raw);
